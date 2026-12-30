@@ -1,0 +1,11 @@
+.env*
+*.sqlite*
+!demo/demo.sqlite
+.venv/
+__pycache__/
+.pytest_cache/
+private/
+*.mp3
+*.zip
+*.jsonl
+web/node_modules/
