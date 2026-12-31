@@ -7,7 +7,7 @@
 - 技术栈：Python 3.12 + FastAPI + SQLite + Vue 3（本地构建）
 - 设计文档：[DESIGN.md](DESIGN.md)
 - 录屏脚本：[RECORDING_SCRIPT.md](RECORDING_SCRIPT.md)
-- 自动化测试：44 项（`pytest`）
+- 自动化测试：46 项（`pytest`）
 
 ## 快速开始
 
@@ -86,7 +86,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
 
 采用“多源候选 + 证据门槛 + 分层填写”：
 
-- **候选来源**：本地已核实企业库、`app/brands.json`（50 个常见家居/定制/门窗/卫浴/建材品牌主体，来源为公开资料，未逐一工商核验）、通话原文完整全称、规则/模型提及、可选 SearXNG 检索（默认关闭）、模型冷启动候选（只作建议）。
+- **候选来源**：本地已核实企业库、`app/brands.json`（50 个常见家居/定制/门窗/卫浴/建材品牌主体，别名含 33 个常见同音/形近变体（人工整理），来源为公开资料，未逐一工商核验）、通话原文完整全称、规则/模型提及、可选 SearXNG 检索（默认关闭）、模型冷启动候选（只作建议）。
 - **规则提及**：支持“留了/填过/名称/合同是”等句式，以及通用“读出名称/问名称 → 客户回答、重复名称或肯定（如‘对对对’）”结构。
 - **分层填写**：
   - A 全称确认：可信来源 + 精确命中 + 分数/分差门槛 + 客户确认 → 填企业全称；
@@ -116,10 +116,10 @@ app/
   company.py     品牌词典、候选排序、确认门槛、冷启动候选、名称清洗
   intent.py      引文定位、字段校验、售后分流、语义判级校验
   models.py      Call / Turn / Fact / Judgment / Lead / Enterprise / Review
-  brands.json    50 条品牌 → 企业主体映射
+  brands.json    50 条品牌 → 企业主体映射（120 个名称/别名，含同音、形近变体）
   speaker.py     可选文本角色推断（默认关闭）
 web/             Vue 3 审核工作台源码与 dist 构建产物
-tests/           44 项 pytest 测试
+tests/           46 项 pytest 测试
 start.ps1        普通启动（本地 Ollama，默认规则模式）
 start-demo.ps1   演示库启动（private/demo.sqlite；发布包为 demo/demo.sqlite）
 DESIGN.md        设计文档（架构、Prompt、两个难点、审核工具、评测与局限）
