@@ -360,4 +360,4 @@ python -m pytest -q      # 46 项测试
 - 源码与运行说明：GitHub 仓库 https://github.com/1m55555555/ai-sdr-agent（含 GitHub Actions 测试工作流、`.env.example`）
 - 人工审核工具：Vue 3 工作台（FastAPI 托管），演示库 `demo/demo.sqlite` 含 38 条题目通话
 - 演示：本地可复现运行说明 + 演示库；可选在线部署
-- 录屏讲解：5～10 分钟，脚本见 `RECORDING_SCRIPT.md`
+- 录屏讲解：5～10 分钟
