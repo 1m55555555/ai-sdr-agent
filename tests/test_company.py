@@ -73,6 +73,25 @@ def test_denial_not_selected():
     assert d["company"]["selected"] is None
 
 
+def test_vendor_name_not_used_as_customer_company():
+    facts = [
+        Fact(
+            field="company",
+            source="客户",
+            value="杭州顾家乐",
+            quote="我们是杭州顾家乐",
+            turn=1,
+        )
+    ]
+    flags = []
+    d = resolve(
+        facts, {}, [], False, flags, semantic=False, turns=split("客户：我们是杭州顾家乐")
+    )
+    assert d["selected"] is None
+    assert d["short_name"] is None
+    assert "缺少企业名称" in flags
+
+
 def test_llm_cold_candidates_are_suggestions_only(monkeypatch):
     monkeypatch.setattr(
         company,

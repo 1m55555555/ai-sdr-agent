@@ -22,6 +22,7 @@ SELF_CUE = (
 )
 AFFIRM = re.compile(r"^\s*(?:对|是|嗯|好|行|可以|没错|是的|对对)")
 BAD_TERM = re.compile(r"一家|一个|这个|那个|什么|然后|我看|我们|你们|没有|哪家|这种|的|了")
+VENDOR = re.compile(r"酷家乐|群核|顾家乐|库家乐|酷加乐")
 
 
 def clean_term(value):
@@ -250,6 +251,7 @@ def resolve(facts, basic, local, web, flags, semantic=False, turns=None):
     )
     result.update(trace=[], suggested=None)
     terms = list(dict.fromkeys(t for t in terms if not MASK.search(t)))
+    terms = [t for t in terms if not VENDOR.search(t)]
     if skip or not terms:
         flags.append(
             "、".join(sorted(skip)) or ("候选被排除" if blocked else "缺少企业名称")

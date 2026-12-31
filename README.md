@@ -1,11 +1,13 @@
 # AI SDR Agent · 酷家乐电话线索分析工作台
 
+![tests](https://github.com/1m55555555/ai-sdr-agent/actions/workflows/test.yml/badge.svg)
+
 输入电话沟通转写，自动抽取 15 个 CRM 字段，重点解决**企业抬头识别**与**客户意向度判断**，低置信度或证据冲突的记录进入人工审核工作台，审核通过后导出标准 JSON。
 
 - 技术栈：Python 3.12 + FastAPI + SQLite + Vue 3（本地构建）
 - 设计文档：[DESIGN.md](DESIGN.md)
 - 录屏脚本：[RECORDING_SCRIPT.md](RECORDING_SCRIPT.md)
-- 自动化测试：43 项（`pytest`）
+- 自动化测试：44 项（`pytest`）
 
 ## 快速开始
 
@@ -26,7 +28,7 @@ python -m pytest -q
 
 打开 [工作台](http://127.0.0.1:8765/)，接口文档在 [http://127.0.0.1:8765/docs](http://127.0.0.1:8765/docs)。
 
-演示库使用题目提供的 38 条测试通话（编号 0～37），已用当前企业抬头逻辑刷新；工作区位于 `private/demo.sqlite`，发布包位于 `demo/demo.sqlite`。`start-demo.ps1` 在存在 `work/calls` 时自动关联原始音频用于回听，没有音频也能正常使用全部审核功能；原始音频不随源码包分发。
+演示库使用题目提供的 38 条测试通话（编号 0～37），已用当前 LLM 链路（qwen-plus）重新分析，意向、企业抬头、证据、复核原因均为同一链路结果；工作区位于 `private/demo.sqlite`，发布包位于 `demo/demo.sqlite`。不勾选大模型时走规则模式，结果会不同（例如“木里木外”在规则模式会通过品牌词典自动填为上海木里实业发展有限公司，LLM 模式因候选地区冲突只填口述名称并转核验）。`start-demo.ps1` 在存在 `work/calls` 时自动关联原始音频用于回听，没有音频也能正常使用全部审核功能；原始音频不随源码包分发。
 
 ### 方式二：使用空库（规则模式，自行导入）
 
@@ -52,6 +54,23 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
 ```
 
 对外发送对话前请确认数据允许外发；候选消歧/冷启动也会发送名称、地区、行业和少量证据。
+
+## 环境变量
+
+完整示例见 [`.env.example`](.env.example)。项目未引入 dotenv，`.env` 不会自动加载；请在当前终端手动设置后启动（PowerShell 用 `$env:NAME='value'`，bash 用 `export NAME=value`）。
+
+| 变量 | 必填 | 默认 | 说明 |
+|---|---|---|---|
+| `SDR_LLM_BASE` | 否 | 空 | 模型服务 OpenAI 兼容地址；与 `SDR_MODEL`、`SDR_LLM_KEY` 同时配置才启用大模型 |
+| `SDR_MODEL` | 否 | 空 | 模型名，如 `qwen-plus`、`qwen2.5:3b` |
+| `SDR_LLM_KEY` | 否 | 空 | 模型密钥；Ollama 填任意值（如 `ollama`）会自动启用 JSON Schema 输出 |
+| `SDR_SCHEMA` | 否 | 空 | 设为 `1` 时强制要求模型按 JSON Schema 输出 |
+| `SDR_SEARCH_URL` | 否 | 空 | SearXNG 的 JSON 搜索完整地址；配置后 `use_web=true` 才会联网检索 |
+| `SDR_DB` | 否 | `sdr.sqlite` | SQLite 数据库路径；`start-demo.ps1` 会设为 `demo/demo.sqlite` 或 `private/demo.sqlite` |
+| `SDR_AUDIO_DIR` | 否 | 空 | 录音目录，仅用于工作台回听；按编号匹配 `[编号]*.mp3` |
+| `SDR_BRAND_DICT` | 否 | `1` | 设为 `0` 关闭 `app/brands.json` 品牌词典候选源 |
+
+模型未配置、超时、余额不足或返回异常时自动降级为规则抽取，并在 `review_reasons` 写明原因，接口不会因此失败。
 
 ## 复核流程
 
@@ -100,7 +119,7 @@ app/
   brands.json    50 条品牌 → 企业主体映射
   speaker.py     可选文本角色推断（默认关闭）
 web/             Vue 3 审核工作台源码与 dist 构建产物
-tests/           43 项 pytest 测试
+tests/           44 项 pytest 测试
 start.ps1        普通启动（本地 Ollama，默认规则模式）
 start-demo.ps1   演示库启动（private/demo.sqlite；发布包为 demo/demo.sqlite）
 DESIGN.md        设计文档（架构、Prompt、两个难点、审核工具、评测与局限）
