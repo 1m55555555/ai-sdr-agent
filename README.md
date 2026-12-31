@@ -6,7 +6,6 @@
 
 - 技术栈：Python 3.12 + FastAPI + SQLite + Vue 3（本地构建）
 - 设计文档：[DESIGN.md](DESIGN.md)
-- 录屏脚本：[RECORDING_SCRIPT.md](RECORDING_SCRIPT.md)
 - 自动化测试：46 项（`pytest`）
 
 ## 快速开始
@@ -125,7 +124,6 @@ tests/           46 项 pytest 测试
 start.ps1        普通启动（本地 Ollama，默认规则模式）
 start-demo.ps1   演示库启动（private/demo.sqlite；发布包为 demo/demo.sqlite）
 DESIGN.md        设计文档（架构、Prompt、两个难点、审核工具、评测与局限）
-RECORDING_SCRIPT.md 录屏讲解脚本
 ```
 
 ## 数据与隐私
