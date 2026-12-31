@@ -82,6 +82,9 @@ def scan_brands(turns):
         for start, end, alias in hits:
             if any(start >= s and end <= e for s, e, _ in chosen):
                 continue
+            # “顾家乐”常是销售方“酷家乐”的转写误听，不能当成客户品牌“顾家”
+            if alias == "顾家" and t.text[end : end + 1] == "乐":
+                continue
             before = t.text[max(0, start - 12) : start]
             if not re.search(SELF_CUE + r"[“「\"']?(?:就是|是)?$", before):
                 continue
