@@ -73,6 +73,28 @@ def test_denial_not_selected():
     assert d["company"]["selected"] is None
 
 
+def test_homophone_brand_variants_restore_full_name():
+    cases = {
+        "木礼木外": "上海木里实业发展有限公司",
+        "欧牌": "欧派家居集团股份有限公司",
+        "索非亚": "索菲亚家居股份有限公司",
+        "三颗树": "三棵树涂料股份有限公司",
+        "生活加": "巴洛克木业（中山）有限公司",
+    }
+    for variant, full in cases.items():
+        d = analyze(
+            Call(text=f"客户：我们这边是{variant}，做全屋定制，设计部5个人。"),
+            [],
+        )
+        assert d["company"]["selected"] == full, (variant, d["company"]["selected"])
+        assert d["lead"]["company_name"] == full
+
+
+def test_vendor_mishearing_not_brand_guojia():
+    facts = scan_brands(split("客户：我们是顾家乐，想了解一下企业版。"))
+    assert not any(f.value == "顾家" for f in facts)
+
+
 def test_vendor_name_not_used_as_customer_company():
     facts = [
         Fact(
